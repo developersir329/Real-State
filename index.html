@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumière Estates — Luxury Real Estate</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Cormorant Garamond', 'serif'],
+          body: ['DM Sans', 'sans-serif'],
+        },
+        colors: {
+          gold: { 400: '#C9A84C', 500: '#B8952E', 600: '#9A7A1E' },
+          cream: { 50: '#FDFAF4', 100: '#F7F0E0' },
+          charcoal: { 800: '#1C1C1E', 900: '#111110' },
+        },
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E2C57A;
+    --cursor-size: 12px;
+  }
+
+  * { box-sizing: border-box; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom cursor ── */
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    width: var(--cursor-size); height: var(--cursor-size);
+    border-radius: 50%; background: var(--gold);
+    pointer-events: none; mix-blend-mode: difference;
+    transition: transform .18s ease, opacity .18s ease;
+    transform: translate(-50%,-50%);
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0; z-index: 9998;
+    width: 36px; height: 36px;
+    border-radius: 50%; border: 1.5px solid var(--gold);
+    pointer-events: none; opacity: .55;
+    transition: transform .38s cubic-bezier(.25,.46,.45,.94), width .25s, height .25s, opacity .25s;
+    transform: translate(-50%,-50%);
+  }
+  body:hover #cursor { opacity: 1; }
+  a:hover ~ #cursor, button:hover ~ #cursor { transform: translate(-50%,-50%) scale(2.5); }
+
+  /* ── Hero parallax layers ── */
+  .hero-img {
+    background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1800&q=80');
+    background-size: cover; background-position: center;
+    will-change: transform;
+  }
+
+  /* ── Gold gradient text ── */
+  .gold-text {
+    background: linear-gradient(135deg, #C9A84C 0%, #E2C57A 50%, #A8742A 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* ── Section reveal ── */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .22s; }
+  .reveal-delay-3 { transition-delay: .34s; }
+  .reveal-delay-4 { transition-delay: .46s; }
+
+  /* ── Property card ── */
+  .prop-card {
+    transition: transform .4s cubic-bezier(.25,.46,.45,.94), box-shadow .4s ease;
+    transform-style: preserve-3d;
+  }
+  .prop-card:hover { transform: translateY(-10px) rotateX(2deg); }
+
+  /* ── Floating label ── */
+  .float-field { position: relative; }
+  .float-field input,
+  .float-field textarea,
+  .float-field select {
+    width: 100%; padding: 1.1rem 1rem .5rem;
+    background: transparent; border: none; border-bottom: 1px solid;
+    outline: none; font-family: 'DM Sans', sans-serif; font-size: .95rem;
+    transition: border-color .3s;
+  }
+  .float-field label {
+    position: absolute; left: 1rem; top: 1rem;
+    font-size: .85rem; pointer-events: none;
+    transition: all .25s ease;
+  }
+  .float-field input:focus ~ label,
+  .float-field input:not(:placeholder-shown) ~ label,
+  .float-field textarea:focus ~ label,
+  .float-field textarea:not(:placeholder-shown) ~ label,
+  .float-field select:focus ~ label,
+  .float-field select:valid ~ label {
+    top: .2rem; font-size: .72rem; color: var(--gold);
+  }
+  .float-field input:focus,
+  .float-field textarea:focus { border-color: var(--gold); }
+
+  /* ── Nav blur ── */
+  nav { backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); }
+
+  /* ── Parallax tilt ── */
+  .tilt { transform-style: preserve-3d; }
+
+  /* ── Divider ornament ── */
+  .ornament::before, .ornament::after {
+    content: ''; display: inline-block; height: 1px; width: 60px; background: var(--gold);
+    vertical-align: middle; margin: 0 16px;
+  }
+
+  /* ── Stat counter ── */
+  .stat-card { border: 1px solid rgba(201,168,76,.25); }
+
+  /* ── Image hover zoom ── */
+  .img-zoom { overflow: hidden; }
+  .img-zoom img { transition: transform .6s cubic-bezier(.25,.46,.45,.94); }
+  .img-zoom:hover img { transform: scale(1.08); }
+
+  /* ── Shimmer button ── */
+  .btn-gold {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #C9A84C, #A8742A);
+  }
+  .btn-gold::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+    transition: left .55s ease;
+  }
+  .btn-gold:hover::after { left: 140%; }
+
+  /* ── Dark mode nav ── */
+  html.dark nav { background: rgba(17,17,16,.75); }
+  html.light nav { background: rgba(253,250,244,.8); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+</style>
+</head>
+<body class="bg-cream-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-cream-50 transition-colors duration-500">
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══════════════════════ NAV ═══════════════════════ -->
+<nav id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-500">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between h-20">
+    <!-- Logo -->
+    <a href="#hero" class="font-display text-2xl font-semibold tracking-wide">
+      <span class="gold-text">Lumière</span> <span class="font-light dark:text-cream-50 text-charcoal-800">Estates</span>
+    </a>
+
+    <!-- Nav links (desktop) -->
+    <ul class="hidden md:flex items-center gap-8 font-body text-sm font-medium">
+      <li><a href="#properties" class="nav-link relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-yellow-500 after:scale-x-0 after:transition-transform hover:after:scale-x-100 dark:text-cream-100 text-charcoal-800">Properties</a></li>
+      <li><a href="#about" class="nav-link relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-yellow-500 after:scale-x-0 after:transition-transform hover:after:scale-x-100 dark:text-cream-100 text-charcoal-800">About</a></li>
+      <li><a href="#services" class="nav-link relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-yellow-500 after:scale-x-0 after:transition-transform hover:after:scale-x-100 dark:text-cream-100 text-charcoal-800">Services</a></li>
+      <li><a href="#testimonials" class="nav-link relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-yellow-500 after:scale-x-0 after:transition-transform hover:after:scale-x-100 dark:text-cream-100 text-charcoal-800">Testimonials</a></li>
+      <li><a href="#contact" class="nav-link relative pb-1 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-yellow-500 after:scale-x-0 after:transition-transform hover:after:scale-x-100 dark:text-cream-100 text-charcoal-800">Contact</a></li>
+    </ul>
+
+    <!-- Right controls -->
+    <div class="flex items-center gap-4">
+      <!-- Dark mode toggle -->
+      <button id="themeBtn" class="w-10 h-10 rounded-full border border-gold-400 flex items-center justify-center transition-colors hover:bg-gold-400/10" aria-label="Toggle theme">
+        <svg id="sunIcon" class="w-5 h-5 text-gold-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="5" stroke-width="2"/><path stroke-width="2" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="moonIcon" class="w-5 h-5 text-charcoal-800 dark:text-cream-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-width="2" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+      </button>
+      <a href="#contact" class="hidden md:inline-flex btn-gold text-white text-sm font-medium px-6 py-2.5 rounded-full transition-all hover:shadow-lg hover:shadow-gold-400/30">
+        Book a Tour
+      </a>
+      <!-- Mobile menu -->
+      <button id="mobileMenuBtn" class="md:hidden w-8 h-8 flex flex-col justify-center gap-1.5">
+        <span class="block h-px w-6 bg-current transition-all"></span>
+        <span class="block h-px w-4 bg-current transition-all"></span>
+        <span class="block h-px w-6 bg-current transition-all"></span>
+      </button>
+    </div>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobileMenu" class="hidden md:hidden px-6 pb-6 pt-2 flex-col gap-4 font-body text-sm bg-cream-50/95 dark:bg-charcoal-900/95">
+    <a href="#properties" class="mobile-link block py-2 border-b border-gold-400/20">Properties</a>
+    <a href="#about" class="mobile-link block py-2 border-b border-gold-400/20">About</a>
+    <a href="#services" class="mobile-link block py-2 border-b border-gold-400/20">Services</a>
+    <a href="#testimonials" class="mobile-link block py-2 border-b border-gold-400/20">Testimonials</a>
+    <a href="#contact" class="mobile-link block py-2">Contact</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<section id="hero" class="relative min-h-screen flex items-center overflow-hidden">
+  <!-- Parallax bg -->
+  <div id="heroBg" class="hero-img absolute inset-0 scale-110"></div>
+  <!-- Overlay -->
+  <div class="absolute inset-0 bg-charcoal-900/55 dark:bg-charcoal-900/70"></div>
+  <!-- Diagonal gold accent -->
+  <div class="absolute bottom-0 right-0 w-[45%] h-[60%] opacity-10" style="background:linear-gradient(135deg,transparent 50%,#C9A84C 50%)"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 pt-32 pb-20">
+    <div class="max-w-3xl">
+      <p class="font-body text-gold-400 tracking-[.25em] text-xs uppercase mb-6 reveal">Premium Real Estate Since 1998</p>
+      <h1 class="font-display text-6xl md:text-8xl leading-none text-white mb-8 reveal reveal-delay-1">
+        Where Luxury<br/><em class="gold-text not-italic">Meets</em> Living
+      </h1>
+      <p class="font-body text-cream-100/80 text-lg max-w-xl mb-12 leading-relaxed reveal reveal-delay-2">
+        Discover curated estates, penthouses, and villas in the world's most coveted addresses. Every property is a masterpiece; every client, our priority.
+      </p>
+      <div class="flex flex-wrap gap-4 reveal reveal-delay-3">
+        <a href="#properties" class="btn-gold text-white font-body font-medium px-8 py-4 rounded-full text-sm tracking-wide hover:shadow-xl hover:shadow-gold-400/25 transition-all duration-300">
+          Explore Properties
+        </a>
+        <a href="#about" class="border border-white/40 text-white font-body font-medium px-8 py-4 rounded-full text-sm tracking-wide hover:border-gold-400 hover:text-gold-400 transition-all duration-300">
+          Our Story ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/50 text-xs font-body">
+    <span class="tracking-widest">SCROLL</span>
+    <div class="w-px h-12 bg-gradient-to-b from-gold-400 to-transparent animate-bounce"></div>
+  </div>
+
+  <!-- Floating stats bar -->
+  <div class="absolute bottom-0 inset-x-0 hidden lg:block">
+    <div class="max-w-7xl mx-auto px-10">
+      <div class="bg-white/10 dark:bg-white/5 backdrop-blur-xl border-t border-white/15 rounded-t-2xl px-10 py-6 grid grid-cols-4 gap-8">
+        <div class="text-center">
+          <p class="font-display text-3xl text-gold-400 font-semibold">1,200<span class="text-lg">+</span></p>
+          <p class="font-body text-white/60 text-xs mt-1 tracking-wide uppercase">Listings Sold</p>
+        </div>
+        <div class="text-center border-x border-white/10">
+          <p class="font-display text-3xl text-gold-400 font-semibold">$4.8B</p>
+          <p class="font-body text-white/60 text-xs mt-1 tracking-wide uppercase">Total Sales</p>
+        </div>
+        <div class="text-center border-r border-white/10">
+          <p class="font-display text-3xl text-gold-400 font-semibold">98<span class="text-lg">%</span></p>
+          <p class="font-body text-white/60 text-xs mt-1 tracking-wide uppercase">Client Satisfaction</p>
+        </div>
+        <div class="text-center">
+          <p class="font-display text-3xl text-gold-400 font-semibold">26</p>
+          <p class="font-body text-white/60 text-xs mt-1 tracking-wide uppercase">Years of Excellence</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PROPERTIES ═══════════════════════ -->
+<section id="properties" class="py-28 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <p class="ornament font-body text-gold-500 text-xs tracking-[.3em] uppercase reveal">Featured Listings</p>
+      <h2 class="font-display text-5xl md:text-6xl mt-4 reveal reveal-delay-1 dark:text-cream-50">Exceptional Properties</h2>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex flex-wrap justify-center gap-3 mb-14 reveal">
+      <button class="filter-btn active font-body text-sm px-6 py-2 rounded-full border border-gold-400 bg-gold-400 text-white transition-all">All</button>
+      <button class="filter-btn font-body text-sm px-6 py-2 rounded-full border border-gold-400/40 hover:border-gold-400 transition-all dark:text-cream-100">Villas</button>
+      <button class="filter-btn font-body text-sm px-6 py-2 rounded-full border border-gold-400/40 hover:border-gold-400 transition-all dark:text-cream-100">Penthouses</button>
+      <button class="filter-btn font-body text-sm px-6 py-2 rounded-full border border-gold-400/40 hover:border-gold-400 transition-all dark:text-cream-100">Estates</button>
+      <button class="filter-btn font-body text-sm px-6 py-2 rounded-full border border-gold-400/40 hover:border-gold-400 transition-all dark:text-cream-100">Waterfront</button>
+    </div>
+
+    <!-- Cards grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Card 1 -->
+      <div class="prop-card rounded-2xl overflow-hidden bg-white dark:bg-charcoal-800 shadow-md hover:shadow-2xl hover:shadow-gold-400/10 reveal">
+        <div class="img-zoom relative h-60">
+          <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=700&q=75" alt="Villa Serene" class="w-full h-full object-cover" />
+          <span class="absolute top-4 left-4 btn-gold text-white text-xs font-body px-3 py-1 rounded-full">For Sale</span>
+          <span class="absolute top-4 right-4 bg-black/40 text-white text-xs font-body px-3 py-1 rounded-full backdrop-blur-sm">Villa</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-2xl mb-1">Villa Serene</h3>
+          <p class="font-body text-gold-500 text-xs tracking-widest uppercase mb-3">Malibu, California</p>
+          <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 mb-5 leading-relaxed">Perched above the Pacific, this 7,400 sq ft masterwork blends indoor-outdoor living with chef's kitchen and infinity pool.</p>
+          <div class="flex items-center justify-between text-xs font-body text-charcoal-800/50 dark:text-cream-100/50 mb-5">
+            <span>🛏 5 Beds</span><span>🛁 6 Baths</span><span>📐 7,400 sqft</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-display text-2xl text-gold-500">$12.5M</p>
+            <a href="#contact" class="font-body text-xs border border-gold-400 text-gold-500 px-4 py-2 rounded-full hover:bg-gold-400 hover:text-white transition-all">Enquire</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="prop-card rounded-2xl overflow-hidden bg-white dark:bg-charcoal-800 shadow-md hover:shadow-2xl hover:shadow-gold-400/10 reveal reveal-delay-1">
+        <div class="img-zoom relative h-60">
+          <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=75" alt="Sky Penthouse" class="w-full h-full object-cover" />
+          <span class="absolute top-4 left-4 btn-gold text-white text-xs font-body px-3 py-1 rounded-full">For Sale</span>
+          <span class="absolute top-4 right-4 bg-black/40 text-white text-xs font-body px-3 py-1 rounded-full backdrop-blur-sm">Penthouse</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-2xl mb-1">The Sky Penthouse</h3>
+          <p class="font-body text-gold-500 text-xs tracking-widest uppercase mb-3">Manhattan, New York</p>
+          <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 mb-5 leading-relaxed">Spanning the 52nd floor with 360° skyline views, a private rooftop terrace, and bespoke Molteni interiors.</p>
+          <div class="flex items-center justify-between text-xs font-body text-charcoal-800/50 dark:text-cream-100/50 mb-5">
+            <span>🛏 4 Beds</span><span>🛁 5 Baths</span><span>📐 5,800 sqft</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-display text-2xl text-gold-500">$28.9M</p>
+            <a href="#contact" class="font-body text-xs border border-gold-400 text-gold-500 px-4 py-2 rounded-full hover:bg-gold-400 hover:text-white transition-all">Enquire</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="prop-card rounded-2xl overflow-hidden bg-white dark:bg-charcoal-800 shadow-md hover:shadow-2xl hover:shadow-gold-400/10 reveal reveal-delay-2">
+        <div class="img-zoom relative h-60">
+          <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=700&q=75" alt="Lakeview Estate" class="w-full h-full object-cover" />
+          <span class="absolute top-4 left-4 bg-emerald-500 text-white text-xs font-body px-3 py-1 rounded-full">New</span>
+          <span class="absolute top-4 right-4 bg-black/40 text-white text-xs font-body px-3 py-1 rounded-full backdrop-blur-sm">Estate</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-2xl mb-1">Lakeview Estate</h3>
+          <p class="font-body text-gold-500 text-xs tracking-widest uppercase mb-3">Lake Geneva, Switzerland</p>
+          <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 mb-5 leading-relaxed">A palatial 19th-century manor fully restored with heated lake pool, vineyards, and staff quarters on 8 acres.</p>
+          <div class="flex items-center justify-between text-xs font-body text-charcoal-800/50 dark:text-cream-100/50 mb-5">
+            <span>🛏 9 Beds</span><span>🛁 11 Baths</span><span>📐 14,200 sqft</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-display text-2xl text-gold-500">$41.0M</p>
+            <a href="#contact" class="font-body text-xs border border-gold-400 text-gold-500 px-4 py-2 rounded-full hover:bg-gold-400 hover:text-white transition-all">Enquire</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="prop-card rounded-2xl overflow-hidden bg-white dark:bg-charcoal-800 shadow-md hover:shadow-2xl hover:shadow-gold-400/10 reveal reveal-delay-3">
+        <div class="img-zoom relative h-60">
+          <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=700&q=75" alt="Azure Cove" class="w-full h-full object-cover" />
+          <span class="absolute top-4 left-4 btn-gold text-white text-xs font-body px-3 py-1 rounded-full">For Rent</span>
+          <span class="absolute top-4 right-4 bg-black/40 text-white text-xs font-body px-3 py-1 rounded-full backdrop-blur-sm">Waterfront</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-2xl mb-1">Azure Cove Villa</h3>
+          <p class="font-body text-gold-500 text-xs tracking-widest uppercase mb-3">Santorini, Greece</p>
+          <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 mb-5 leading-relaxed">Cliff-top retreat with caldera views, private plunge pools at each suite, and Aegean stone architecture.</p>
+          <div class="flex items-center justify-between text-xs font-body text-charcoal-800/50 dark:text-cream-100/50 mb-5">
+            <span>🛏 6 Beds</span><span>🛁 7 Baths</span><span>📐 6,100 sqft</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-display text-2xl text-gold-500">$95K<span class="text-base font-body font-light">/mo</span></p>
+            <a href="#contact" class="font-body text-xs border border-gold-400 text-gold-500 px-4 py-2 rounded-full hover:bg-gold-400 hover:text-white transition-all">Enquire</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="prop-card rounded-2xl overflow-hidden bg-white dark:bg-charcoal-800 shadow-md hover:shadow-2xl hover:shadow-gold-400/10 reveal reveal-delay-4">
+        <div class="img-zoom relative h-60">
+          <img src="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=700&q=75" alt="Palm Residence" class="w-full h-full object-cover" />
+          <span class="absolute top-4 left-4 btn-gold text-white text-xs font-body px-3 py-1 rounded-full">For Sale</span>
+          <span class="absolute top-4 right-4 bg-black/40 text-white text-xs font-body px-3 py-1 rounded-full backdrop-blur-sm">Villa</span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display text-2xl mb-1">Palm Residence</h3>
+          <p class="font-body text-gold-500 text-xs tracking-widest uppercase mb-3">Palm Jumeirah, Dubai</p>
+          <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 mb-5 leading-relaxed">Beachfront signature villa with six-car garage, home cinema, private marina berth, and smart-home throughout.</p>
+          <div class="flex items-center justify-between text-xs font-body text-charcoal-800/50 dark:text-cream-100/50 mb-5">
+            <span>🛏 7 Beds</span><span>🛁 9 Baths</span><span>📐 11,500 sqft</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-display text-2xl text-gold-500">$22.5M</p>
+            <a href="#contact" class="font-body text-xs border border-gold-400 text-gold-500 px-4 py-2 rounded-full hover:bg-gold-400 hover:text-white transition-all">Enquire</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 – CTA card -->
+      <div class="rounded-2xl reveal reveal-delay-4 flex items-center justify-center" style="background:linear-gradient(135deg,#1C1C1E,#2a2a28);min-height:380px;">
+        <div class="text-center px-8">
+          <p class="font-display text-4xl text-white mb-4">180+<br/><span class="font-light">More Listings</span></p>
+          <p class="font-body text-white/50 text-sm mb-8">Browse our full portfolio of curated luxury properties worldwide.</p>
+          <a href="#contact" class="btn-gold text-white font-body text-sm px-8 py-3 rounded-full inline-block hover:shadow-lg hover:shadow-gold-400/30 transition-all">
+            View All Properties
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ ABOUT ═══════════════════════ -->
+<section id="about" class="py-24 px-6 lg:px-10 bg-cream-100 dark:bg-charcoal-800 transition-colors duration-500">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+    <!-- Image cluster -->
+    <div class="relative h-[500px] reveal tilt" id="aboutTilt">
+      <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=700&q=75" alt="Interior" class="absolute left-0 top-0 w-3/4 h-4/5 object-cover rounded-2xl shadow-2xl" />
+      <img src="https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=400&q=75" alt="Detail" class="absolute right-0 bottom-0 w-1/2 h-2/3 object-cover rounded-2xl shadow-xl border-4 border-cream-50 dark:border-charcoal-900" />
+      <div class="absolute left-6 bottom-12 bg-white/90 dark:bg-charcoal-900/90 backdrop-blur-sm rounded-xl px-5 py-4 shadow-lg stat-card">
+        <p class="font-display text-3xl text-gold-500">26</p>
+        <p class="font-body text-xs uppercase tracking-widest dark:text-cream-100/60">Years of Excellence</p>
+      </div>
+    </div>
+    <!-- Text -->
+    <div class="reveal reveal-delay-2">
+      <p class="ornament font-body text-gold-500 text-xs tracking-[.3em] uppercase mb-4">Our Philosophy</p>
+      <h2 class="font-display text-5xl md:text-6xl leading-tight mb-6 dark:text-cream-50">Curating the World's Finest Addresses</h2>
+      <p class="font-body text-base text-charcoal-800/70 dark:text-cream-100/60 leading-relaxed mb-6">
+        Founded in 1998, Lumière Estates has established itself as the definitive authority on luxury real estate. Our team of 80+ advisors across 14 countries offers an unparalleled combination of local expertise and global reach.
+      </p>
+      <p class="font-body text-base text-charcoal-800/70 dark:text-cream-100/60 leading-relaxed mb-10">
+        We believe every extraordinary property deserves an extraordinary audience. Through our private client network and bespoke marketing, we connect discerning buyers with homes that transcend the ordinary.
+      </p>
+      <div class="grid grid-cols-3 gap-6 mb-10">
+        <div class="text-center p-4 rounded-xl stat-card">
+          <p class="font-display text-3xl text-gold-500">14</p>
+          <p class="font-body text-xs uppercase tracking-wider mt-1 dark:text-cream-100/60">Countries</p>
+        </div>
+        <div class="text-center p-4 rounded-xl stat-card">
+          <p class="font-display text-3xl text-gold-500">80+</p>
+          <p class="font-body text-xs uppercase tracking-wider mt-1 dark:text-cream-100/60">Advisors</p>
+        </div>
+        <div class="text-center p-4 rounded-xl stat-card">
+          <p class="font-display text-3xl text-gold-500">$4.8B</p>
+          <p class="font-body text-xs uppercase tracking-wider mt-1 dark:text-cream-100/60">In Sales</p>
+        </div>
+      </div>
+      <a href="#contact" class="btn-gold text-white font-body font-medium px-8 py-4 rounded-full text-sm tracking-wide inline-block hover:shadow-lg hover:shadow-gold-400/30 transition-all duration-300">
+        Meet Our Team
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ SERVICES ═══════════════════════ -->
+<section id="services" class="py-28 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <p class="ornament font-body text-gold-500 text-xs tracking-[.3em] uppercase reveal">What We Offer</p>
+      <h2 class="font-display text-5xl md:text-6xl mt-4 reveal reveal-delay-1 dark:text-cream-50">Full-Spectrum<br/><em class="gold-text not-italic">Luxury</em> Services</h2>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="service-card group p-8 rounded-2xl border border-gold-400/20 hover:border-gold-400/60 hover:bg-gold-400/5 transition-all duration-400 reveal cursor-none">
+        <div class="text-4xl mb-5">🏠</div>
+        <h3 class="font-display text-2xl mb-3 dark:text-cream-50">Buying</h3>
+        <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 leading-relaxed">Expert guidance through every step — from initial search to keys in hand — with access to off-market listings worldwide.</p>
+      </div>
+      <div class="service-card group p-8 rounded-2xl border border-gold-400/20 hover:border-gold-400/60 hover:bg-gold-400/5 transition-all duration-400 reveal reveal-delay-1 cursor-none">
+        <div class="text-4xl mb-5">💎</div>
+        <h3 class="font-display text-2xl mb-3 dark:text-cream-50">Selling</h3>
+        <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 leading-relaxed">Bespoke marketing campaigns, international buyer networks, and precision pricing strategies to maximise your asset's value.</p>
+      </div>
+      <div class="service-card group p-8 rounded-2xl border border-gold-400/20 hover:border-gold-400/60 hover:bg-gold-400/5 transition-all duration-400 reveal reveal-delay-2 cursor-none">
+        <div class="text-4xl mb-5">📊</div>
+        <h3 class="font-display text-2xl mb-3 dark:text-cream-50">Investment</h3>
+        <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 leading-relaxed">Portfolio analysis, yield optimisation, and access to pre-development opportunities in emerging luxury markets globally.</p>
+      </div>
+      <div class="service-card group p-8 rounded-2xl border border-gold-400/20 hover:border-gold-400/60 hover:bg-gold-400/5 transition-all duration-400 reveal reveal-delay-3 cursor-none">
+        <div class="text-4xl mb-5">🔑</div>
+        <h3 class="font-display text-2xl mb-3 dark:text-cream-50">Property Mgmt</h3>
+        <p class="font-body text-sm text-charcoal-800/60 dark:text-cream-100/60 leading-relaxed">White-glove property management, concierge rental services, and maintenance oversight for your peace of mind.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ TESTIMONIALS ═══════════════════════ -->
+<section id="testimonials" class="py-24 px-6 lg:px-10 bg-charcoal-900 dark:bg-black relative overflow-hidden">
+  <div class="absolute inset-0 opacity-5" style="background-image:radial-gradient(circle, #C9A84C 1px, transparent 1px); background-size:40px 40px;"></div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="text-center mb-16">
+      <p class="ornament font-body text-gold-500 text-xs tracking-[.3em] uppercase reveal" style="--after-color:#C9A84C">Client Stories</p>
+      <h2 class="font-display text-5xl md:text-6xl mt-4 reveal reveal-delay-1 text-white">Voices of<br/><em class="gold-text not-italic">Distinction</em></h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-gold-400/40 transition-all reveal">
+        <div class="flex gap-1 mb-5">
+          <span class="text-gold-400">★★★★★</span>
+        </div>
+        <p class="font-display text-lg italic text-white/80 leading-relaxed mb-6">"Lumière found us our dream villa in Provence within three weeks. Their discretion, expertise, and global connections are truly unmatched. A flawless experience from start to finish."</p>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/60?img=32" class="w-12 h-12 rounded-full object-cover border-2 border-gold-400" alt="Client" />
+          <div>
+            <p class="font-body font-medium text-white text-sm">Alexandra Dubois</p>
+            <p class="font-body text-white/40 text-xs">CEO, Maison Dubois Group</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-gold-400/40 transition-all reveal reveal-delay-1">
+        <div class="flex gap-1 mb-5">
+          <span class="text-gold-400">★★★★★</span>
+        </div>
+        <p class="font-display text-lg italic text-white/80 leading-relaxed mb-6">"Selling our Manhattan penthouse was a daunting prospect. Lumière's team handled every detail brilliantly, achieving 18% above our asking price through their private buyer network."</p>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/60?img=53" class="w-12 h-12 rounded-full object-cover border-2 border-gold-400" alt="Client" />
+          <div>
+            <p class="font-body font-medium text-white text-sm">James Harrington III</p>
+            <p class="font-body text-white/40 text-xs">Managing Partner, HVP Capital</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-8 rounded-2xl bg-white/5 border border-white/10 hover:border-gold-400/40 transition-all reveal reveal-delay-2">
+        <div class="flex gap-1 mb-5">
+          <span class="text-gold-400">★★★★★</span>
+        </div>
+        <p class="font-display text-lg italic text-white/80 leading-relaxed mb-6">"From our Dubai waterfront villa to our Aspen ski chalet, Lumière has managed every acquisition with extraordinary precision and grace. They are simply the best in the world."</p>
+        <div class="flex items-center gap-4">
+          <img src="https://i.pravatar.cc/60?img=47" class="w-12 h-12 rounded-full object-cover border-2 border-gold-400" alt="Client" />
+          <div>
+            <p class="font-body font-medium text-white text-sm">Priya Mehta</p>
+            <p class="font-body text-white/40 text-xs">Founder, Nexora Ventures</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ CONTACT ═══════════════════════ -->
+<section id="contact" class="py-28 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-start">
+    <!-- Left info -->
+    <div class="reveal">
+      <p class="ornament font-body text-gold-500 text-xs tracking-[.3em] uppercase mb-4">Get in Touch</p>
+      <h2 class="font-display text-5xl md:text-6xl leading-tight mb-6 dark:text-cream-50">Begin Your<br/><em class="gold-text not-italic">Journey</em></h2>
+      <p class="font-body text-base text-charcoal-800/65 dark:text-cream-100/60 leading-relaxed mb-10">Our advisors are available 24/7 for confidential consultations. Whether you're seeking a primary residence, holiday retreat, or investment property — we are here to guide you.</p>
+      <ul class="space-y-5">
+        <li class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full border border-gold-400/30 flex items-center justify-center text-gold-500 flex-shrink-0">📍</div>
+          <div>
+            <p class="font-body font-medium text-sm dark:text-cream-50">Headquarters</p>
+            <p class="font-body text-sm text-charcoal-800/55 dark:text-cream-100/55">One Lumière Tower, Avenue Montaigne, Paris 75008</p>
+          </div>
+        </li>
+        <li class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full border border-gold-400/30 flex items-center justify-center text-gold-500 flex-shrink-0">📞</div>
+          <div>
+            <p class="font-body font-medium text-sm dark:text-cream-50">Private Line</p>
+            <p class="font-body text-sm text-charcoal-800/55 dark:text-cream-100/55">+33 1 40 00 88 00</p>
+          </div>
+        </li>
+        <li class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full border border-gold-400/30 flex items-center justify-center text-gold-500 flex-shrink-0">✉️</div>
+          <div>
+            <p class="font-body font-medium text-sm dark:text-cream-50">Email</p>
+            <p class="font-body text-sm text-charcoal-800/55 dark:text-cream-100/55">concierge@lumiereestates.com</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Contact form -->
+    <div class="reveal reveal-delay-2">
+      <div class="bg-white dark:bg-charcoal-800 rounded-2xl p-8 md:p-10 shadow-xl border border-gold-400/10">
+        <h3 class="font-display text-3xl mb-8 dark:text-cream-50">Request a Consultation</h3>
+        <form id="contactForm" class="space-y-6" novalidate>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="float-field">
+              <input type="text" id="fname" placeholder=" " class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25" required />
+              <label for="fname" class="text-charcoal-800/50 dark:text-cream-100/40">First Name</label>
+            </div>
+            <div class="float-field">
+              <input type="text" id="lname" placeholder=" " class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25" required />
+              <label for="lname" class="text-charcoal-800/50 dark:text-cream-100/40">Last Name</label>
+            </div>
+          </div>
+          <div class="float-field">
+            <input type="email" id="email" placeholder=" " class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25" required />
+            <label for="email" class="text-charcoal-800/50 dark:text-cream-100/40">Email Address</label>
+          </div>
+          <div class="float-field">
+            <input type="tel" id="phone" placeholder=" " class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25" />
+            <label for="phone" class="text-charcoal-800/50 dark:text-cream-100/40">Phone (optional)</label>
+          </div>
+          <div class="float-field">
+            <select id="interest" required class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25">
+              <option value="" disabled selected></option>
+              <option>Buying a Property</option>
+              <option>Selling a Property</option>
+              <option>Investment Advice</option>
+              <option>Property Management</option>
+              <option>General Enquiry</option>
+            </select>
+            <label for="interest" class="text-charcoal-800/50 dark:text-cream-100/40">I'm interested in…</label>
+          </div>
+          <div class="float-field">
+            <textarea id="message" rows="4" placeholder=" " class="dark:text-cream-50 border-charcoal-800/25 dark:border-cream-100/25 resize-none"></textarea>
+            <label for="message" class="text-charcoal-800/50 dark:text-cream-100/40">Your Message</label>
+          </div>
+          <button type="submit" class="btn-gold w-full text-white font-body font-medium py-4 rounded-full text-sm tracking-wide hover:shadow-lg hover:shadow-gold-400/30 transition-all duration-300">
+            Send Enquiry
+          </button>
+          <p id="formMsg" class="text-center text-sm font-body hidden"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer class="bg-charcoal-900 text-white py-16 px-6 lg:px-10">
+  <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-10 mb-12">
+    <div class="col-span-1">
+      <p class="font-display text-2xl font-semibold mb-4"><span class="gold-text">Lumière</span> Estates</p>
+      <p class="font-body text-white/40 text-sm leading-relaxed">The world's most trusted name in luxury real estate since 1998.</p>
+    </div>
+    <div>
+      <p class="font-body font-medium text-xs uppercase tracking-widest text-gold-400 mb-4">Company</p>
+      <ul class="space-y-2">
+        <li><a href="#about" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">About Us</a></li>
+        <li><a href="#services" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Services</a></li>
+        <li><a href="#" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Careers</a></li>
+        <li><a href="#contact" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-body font-medium text-xs uppercase tracking-widest text-gold-400 mb-4">Locations</p>
+      <ul class="space-y-2">
+        <li><a href="#" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Paris</a></li>
+        <li><a href="#" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">New York</a></li>
+        <li><a href="#" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Dubai</a></li>
+        <li><a href="#" class="font-body text-sm text-white/50 hover:text-gold-400 transition-colors">Singapore</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-body font-medium text-xs uppercase tracking-widest text-gold-400 mb-4">Follow Us</p>
+      <div class="flex gap-3">
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:border-gold-400 hover:text-gold-400 transition-all text-sm">in</a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:border-gold-400 hover:text-gold-400 transition-all text-sm">𝕏</a>
+        <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:border-gold-400 hover:text-gold-400 transition-all text-sm">ig</a>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+    <p class="font-body text-white/30 text-xs">© 2024 Lumière Estates. All rights reserved.</p>
+    <div class="flex gap-6">
+      <a href="#" class="font-body text-white/30 text-xs hover:text-gold-400 transition-colors">Privacy Policy</a>
+      <a href="#" class="font-body text-white/30 text-xs hover:text-gold-400 transition-colors">Terms of Service</a>
+      <a href="#" class="font-body text-white/30 text-xs hover:text-gold-400 transition-colors">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════ FLOATING CTAs ═══════════════════════ -->
+<div class="fixed bottom-8 left-6 z-40 flex flex-col items-start gap-3" id="floatLeft">
+  <a href="tel:+33140008800" class="group flex items-center gap-3 bg-charcoal-900 dark:bg-cream-50 text-white dark:text-charcoal-900 font-body text-sm font-medium px-5 py-3 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+    <span class="text-base">📞</span>
+    <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap">Call Us Now</span>
+  </a>
+  <a href="#properties" class="group flex items-center gap-3 btn-gold text-white font-body text-sm font-medium px-5 py-3 rounded-full shadow-xl hover:shadow-2xl hover:shadow-gold-400/40 transition-all duration-300 hover:-translate-y-1">
+    <span class="text-base">🏠</span>
+    <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap">View Listings</span>
+  </a>
+</div>
+
+<div class="fixed bottom-8 right-6 z-40 flex flex-col items-end gap-3" id="floatRight">
+  <a href="#contact" class="group flex items-center gap-3 btn-gold text-white font-body text-sm font-medium px-5 py-3 rounded-full shadow-xl hover:shadow-2xl hover:shadow-gold-400/40 transition-all duration-300 hover:-translate-y-1">
+    <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap text-right">Book a Tour</span>
+    <span class="text-base">🗓</span>
+  </a>
+  <a href="https://wa.me/33140008800" class="group flex items-center gap-3 bg-emerald-600 text-white font-body text-sm font-medium px-5 py-3 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+    <span class="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 whitespace-nowrap text-right">WhatsApp Us</span>
+    <span class="text-base">💬</span>
+  </a>
+</div>
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+// ─── Custom cursor ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+function animateCursor() {
+  rx += (cx - rx) * .14; ry += (cy - ry) * .14;
+  cursor.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+  ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform += ' scale(2.5)'; ring.style.opacity = '0'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = cursor.style.transform.replace(' scale(2.5)', ''); ring.style.opacity = '.55'; });
+});
+
+// ─── Dark mode toggle ───
+const html = document.documentElement;
+const themeBtn = document.getElementById('themeBtn');
+const sunIcon = document.getElementById('sunIcon');
+const moonIcon = document.getElementById('moonIcon');
+const savedTheme = localStorage.getItem('theme') || 'light';
+if (savedTheme === 'dark') { html.classList.replace('light','dark'); sunIcon.classList.remove('hidden'); moonIcon.classList.add('hidden'); }
+themeBtn.addEventListener('click', () => {
+  const isDark = html.classList.contains('dark');
+  html.classList.replace(isDark ? 'dark' : 'light', isDark ? 'light' : 'dark');
+  sunIcon.classList.toggle('hidden', isDark);
+  moonIcon.classList.toggle('hidden', !isDark);
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+});
+
+// ─── Smooth scroll + URL hash update ───
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.pushState(null, '', link.getAttribute('href'));
+    // Close mobile menu if open
+    mobileMenu.classList.add('hidden'); mobileMenu.classList.remove('flex');
+  });
+});
+
+// ─── Navbar shadow on scroll ───
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('shadow-lg', window.scrollY > 40);
+});
+
+// ─── Reveal on scroll ───
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+reveals.forEach(r => observer.observe(r));
+
+// ─── Hero parallax on mousemove ───
+const heroBg = document.getElementById('heroBg');
+document.addEventListener('mousemove', e => {
+  const xP = (e.clientX / window.innerWidth - .5) * 20;
+  const yP = (e.clientY / window.innerHeight - .5) * 20;
+  heroBg.style.transform = `scale(1.1) translate(${xP}px,${yP}px)`;
+});
+
+// ─── About section 3D tilt on mouse ───
+const aboutTilt = document.getElementById('aboutTilt');
+if (aboutTilt) {
+  aboutTilt.addEventListener('mousemove', e => {
+    const rect = aboutTilt.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - .5;
+    const y = (e.clientY - rect.top) / rect.height - .5;
+    aboutTilt.style.transform = `perspective(800px) rotateY(${x*14}deg) rotateX(${-y*10}deg)`;
+  });
+  aboutTilt.addEventListener('mouseleave', () => { aboutTilt.style.transform = 'perspective(800px) rotateY(0) rotateX(0)'; });
+}
+
+// ─── Mobile menu ───
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+mobileMenuBtn.addEventListener('click', () => {
+  const open = mobileMenu.classList.contains('flex');
+  mobileMenu.classList.toggle('hidden', open);
+  mobileMenu.classList.toggle('flex', !open);
+});
+
+// ─── Filter tabs ───
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('bg-gold-400','text-white');
+      b.classList.add('text-charcoal-800','dark:text-cream-100');
+    });
+    btn.classList.add('bg-gold-400','text-white');
+    btn.classList.remove('text-charcoal-800','dark:text-cream-100');
+  });
+});
+
+// ─── Contact form ───
+document.getElementById('contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = document.getElementById('formMsg');
+  msg.classList.remove('hidden','text-red-500','text-green-600');
+  const fname = document.getElementById('fname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  if (!fname || !email) {
+    msg.textContent = 'Please fill in at least your name and email.';
+    msg.classList.add('text-red-500');
+  } else {
+    msg.textContent = '✓ Thank you! A Lumière advisor will be in touch within 24 hours.';
+    msg.classList.add('text-gold-500');
+    e.target.reset();
+  }
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 6000);
+});
+
+// ─── Initialise hash from URL ───
+if (location.hash) {
+  setTimeout(() => {
+    const el = document.querySelector(location.hash);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }, 300);
+}
+</script>
+</body>
+</html>
